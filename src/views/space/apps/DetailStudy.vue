@@ -22,13 +22,14 @@ import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
         </div>
       </div>
 
-      <!-- 右侧预览 -->
-      <div class="flex flex-col w-1/3 min-h-0 bg-white h-full">
+      <!-- 右侧预览：上消息滚动，下输入贴底 -->
+      <div class="flex flex-col w-1/3 min-h-0 self-stretch overflow-hidden bg-white">
         <header
           class="flex items-center h-16 shrink-0 px-4 text-xl bg-white border-b border-gray-200 shadow-sm"
         >
           右侧的预览(调试与预览)
         </header>
+        <div class="flex flex-1 flex-col min-h-0">
         <div class="flex-1 min-h-0 overflow-y-auto px-6 py-7">
           <!-- 人类消息 -->
           <div class="flex flex-row gap-2 mb-6">
@@ -70,17 +71,16 @@ import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
             </div>
           </div>
         </div>
-<!--        调试对话输入框-->
-        <div class="w-full flex-shrink-0 flex flex-col">
-<!--          顶部输入框-->
-          <div class="px-6 flex items-center gap-4">
+        <!-- 调试对话输入框 -->
+        <div class="w-full shrink-0 flex flex-col border-t border-gray-100 bg-white">
+          <div class="px-6 pt-3 pb-2 flex items-center gap-4">
             <a-button class="flex-shrink-0" type="text">
               <template #icon>
                 <icon-empty size="16" :style="{color:'#374151'}"></icon-empty>
               </template>
             </a-button>
 
-            <div class="h-[50] flex items-center gap-2 px-4 flex-1 border border-gray-200 rounded-full">
+            <div class="h-[50px] flex items-center gap-2 px-4 flex-1 border border-gray-200 rounded-full">
               <input type="text" class="flex-1 outline-0">
               <a-button type="text" shape="circle">
                 <template #icon>
@@ -96,9 +96,10 @@ import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
 
             </div>
           </div>
-          <div class="text-center text-gray-500 text-xs py-4">
+          <div class="text-center text-gray-500 text-xs pb-3 pt-1">
             内容由AI生成
           </div>
+        </div>
         </div>
       </div>
     </div>
