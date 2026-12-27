@@ -29,7 +29,12 @@ const router = createRouter({
       path:'auth/login',
       name:'auth-login',
       component:()=>import('@/views/auth/LoginView.vue')
-    }]
+    },
+      {
+        path:'app/:app_id',
+        name:'space-apps-detail',
+        component:()=>import('@/views/space/apps/DetailStudy.vue')
+      }]
   }
   ],
 })
