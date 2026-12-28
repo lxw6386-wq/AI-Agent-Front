@@ -109,9 +109,11 @@ async function send(){
             </a-avatar>
             <div class="flex flex-col gap-2">
               <div class="font-semibold text-gray-700">{{message.role==='human'? 'human':'ai聊天机器人'}}</div>
-              <div v-if="message.role==='human'"
+              <div
+                v-if="message.role === 'human'"
                 class="max-w-max bg-blue-700 text-white border border-blue-800 px-4 py-3 rounded-2xl leading-5"
               >
+                {{ message.content }}
               </div>
 
               <div v-else

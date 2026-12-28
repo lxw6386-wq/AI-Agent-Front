@@ -8,10 +8,10 @@ console.log('api前缀', apiPrefix)
 const baseFetchOptions = {
   method: 'GET',
   mode: 'cors',
-  credential: 'include',
-  Headers: new Headers({
-    'Content-Type': 'application/json'
-  }),
+  credentials: 'include',
+  headers: {
+    'Content-Type': 'application/json',
+  },
   redirect: 'follow'
 }
 
@@ -35,7 +35,7 @@ const baseFetch = <T>(url: string, fetchOption: FetchOptionType): Promise<T> => 
     Object.keys(params).forEach(key=>{
       paramsArray.push(`${key}=${encodeURIComponent(params[key])}`)
     })
-    if (urlWithPrefix.search(/\？/)===-1){
+    if (urlWithPrefix.search(/\?/) === -1) {
       urlWithPrefix+=`?${paramsArray.join('&')}`
     }else {
       urlWithPrefix+=`&${paramsArray.join('&')}`
