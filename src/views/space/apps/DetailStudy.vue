@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
-import {ref} from 'vue'
+import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { Message } from '@arco-design/web-vue'
 import { post } from '@/utils/request.ts'
 
+const route = useRoute()
 
-// 定义交互所需数据（TS 需标注 messages 元素类型，否则会推断成 never[]）
+// 定义交互所需数据
 type ChatMessage = {
   role: 'human' | 'ai'
   content: string
 }
+
+type DebugApiResponse = {
+  code: string
+  message: string
+  data: {
+    content: string
+  }
+}
+
 const query = ref('')
 const messages = ref<ChatMessage[]>([])
 const isLoading = ref(false)
@@ -36,12 +47,25 @@ async function send(){
     content:humanQuery
   })
 
-  query.value=''
+  // 4.清空输入框（教程步骤编号）
+  query.value = ''
 
-  const response=await post('/',{
-    body:{query:humanQuery}
+  // 5.发起 api 请求（路径、参数与教程截图一致；勿写 url: / body: 标签）
+  isLoading.value = true
+  const response = await post<DebugApiResponse>(
+    `/app/completion`,
+    {
+      body: { query: humanQuery },
+    },
+  )
+  const content = response.data.content
+
+  messages.value.push({
+    role: 'ai',
+    content: content,
   })
-  const content=response.data.content
+
+  isLoading.value = false
 }
 
 
@@ -75,34 +99,51 @@ async function send(){
           右侧的预览(调试与预览)
         </header>
         <div class="flex flex-1 flex-col min-h-0">
+<!--          调试对话界面-->
         <div class="flex-1 min-h-0 overflow-y-auto px-6 py-7">
           <!-- 人类消息 -->
-          <div class="flex flex-row gap-2 mb-6">
-            <a-avatar :style="{backgroundColor:'#3370ff'}" class="flex-shrink-0" :size="30">ai</a-avatar>
-            <div class="flex flex-col gap-2">
-              <div class="font-semibold text-gray-700">human</div>
-              <div
-                class="max-w-max bg-blue-700 text-white border border-blue-800 px-4 py-3 rounded-2xl leading-5"
-              >
-                请详细解释一下LLM
-              </div>
-            </div>
-          </div>
-          <!-- ai 消息 -->
-          <div class="flex flex-row gap-2 mb-6">
-            <a-avatar :style="{backgroundColor:'#00d0b6'}" class="flex-shrink-0" :size="30">
+          <div class="flex flex-row gap-2 mb-6" v-for="message in messages":key="message.content" >
+            <a-avatar v-if="message.role==='human'" :style="{backgroundColor:'#3370ff'}" class="flex-shrink-0" :size="30">ai</a-avatar>
+            <a-avatar v-else :style="{backgroundColor:'#00d0b6'}" class="flex-shrink-0" :size="30">
               <IconApps />
             </a-avatar>
             <div class="flex flex-col gap-2">
-              <div class="font-semibold text-gray-700">aiagent 机器人</div>
-              <div
+              <div class="font-semibold text-gray-700">{{message.role==='human'? 'human':'ai聊天机器人'}}</div>
+              <div v-if="message.role==='human'"
+                class="max-w-max bg-blue-700 text-white border border-blue-800 px-4 py-3 rounded-2xl leading-5"
+              >
+              </div>
+
+              <div v-else
                 class="bg-gray-100 text-gray-800 border border-gray-200 px-4 py-3 rounded-2xl leading-5"
               >
-                请详细解释一下LLM
+                {{message.content}}
               </div>
+
             </div>
           </div>
-          <div class="flex flex-row gap-2 mb-6">
+          <!-- ai 消息 -->
+<!--          <div class="flex flex-row gap-2 mb-6">-->
+<!--            <a-avatar :style="{backgroundColor:'#00d0b6'}" class="flex-shrink-0" :size="30">-->
+<!--              <IconApps />-->
+<!--            </a-avatar>-->
+<!--            <div class="flex flex-col gap-2">-->
+<!--              <div class="font-semibold text-gray-700">aiagent 机器人</div>-->
+<!--              <div-->
+<!--                class="bg-gray-100 text-gray-800 border border-gray-200 px-4 py-3 rounded-2xl leading-5"-->
+<!--              >-->
+<!--                请详细解释一下LLM-->
+<!--              </div>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          当没有任何数据-->
+          <div v-if="!messages.length" class="mt-[200px] flex flex-col items-center justify-center gap-2" >
+            <a-avatar :size=70 shape="square" :style="{backgroundColor:'#00d0b6'}"><icon-apps></icon-apps></a-avatar>
+            <div class="text-2xl font-bold text-gray-800">ai聊天机器人</div>
+          </div>
+
+<!--          ai加载状态-->
+          <div v-if="isLoading" class="flex flex-row gap-2 mb-6">
             <a-avatar :style="{backgroundColor:'#00d0b6'}" class="flex-shrink-0" :size="30">
               <IconApps />
             </a-avatar>
