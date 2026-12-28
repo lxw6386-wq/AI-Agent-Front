@@ -1,5 +1,50 @@
 <script setup lang="ts">
 import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
+import {ref} from 'vue'
+import { Message } from '@arco-design/web-vue'
+import { post } from '@/utils/request.ts'
+
+
+// 定义交互所需数据（TS 需标注 messages 元素类型，否则会推断成 never[]）
+type ChatMessage = {
+  role: 'human' | 'ai'
+  content: string
+}
+const query = ref('')
+const messages = ref<ChatMessage[]>([])
+const isLoading = ref(false)
+
+function clearMessages(){
+  messages.value=[]
+}
+
+async function send(){
+// 获取用户数据，判断值
+  if (!query.value){
+    Message.error('用户提问不能为空')
+    return
+  }
+// 上一条请求未结束不能发起新请求
+  if (isLoading.value) {
+    Message.warning('上一条回复未结束，请稍等')
+    return
+  }
+  const humanQuery = query.value
+
+  messages.value.push({
+    role:'human',
+    content:humanQuery
+  })
+
+  query.value=''
+
+  const response=await post('/',{
+    body:{query:humanQuery}
+  })
+  const content=response.data.content
+}
+
+
 </script>
 
 <template>
@@ -74,21 +119,23 @@ import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
         <!-- 调试对话输入框 -->
         <div class="w-full shrink-0 flex flex-col border-t border-gray-100 bg-white">
           <div class="px-6 pt-3 pb-2 flex items-center gap-4">
-            <a-button class="flex-shrink-0" type="text">
+<!--            清除消息按钮-->
+            <a-button class="flex-shrink-0" type="text" @click="clearMessages">
               <template #icon>
                 <icon-empty size="16" :style="{color:'#374151'}"></icon-empty>
               </template>
             </a-button>
-
+<!--      输入框组件-->
             <div class="h-[50px] flex items-center gap-2 px-4 flex-1 border border-gray-200 rounded-full">
-              <input type="text" class="flex-1 outline-0">
+              <input type="text" class="flex-1 outline-0" v-model="query">
               <a-button type="text" shape="circle">
                 <template #icon>
                   <icon-plus-circle size="16" :style="{color:'#374151'}"></icon-plus-circle>
                 </template>
               </a-button>
 
-              <a-button type="text" shape="circle">
+<!--              发起请求-->
+              <a-button type="text" shape="circle" @click="send">
                 <template #icon>
                   <icon-send size="16" :style="{color:'#1d4ed8'}"></icon-send>
                 </template>
