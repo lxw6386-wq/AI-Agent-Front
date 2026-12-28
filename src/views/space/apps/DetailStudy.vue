@@ -3,7 +3,7 @@ import { IconApps, IconLoading } from '@arco-design/web-vue/es/icon'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { Message } from '@arco-design/web-vue'
-import { post } from '@/utils/request.ts'
+import { debugApp } from '@/services/app.ts'
 
 const route = useRoute()
 
@@ -25,11 +25,11 @@ const query = ref('')
 const messages = ref<ChatMessage[]>([])
 const isLoading = ref(false)
 
-function clearMessages(){
+const clearMessages=()=>{
   messages.value=[]
 }
 
-async function send(){
+const send= async()=>{
 // 获取用户数据，判断值
   if (!query.value){
     Message.error('用户提问不能为空')
@@ -40,32 +40,37 @@ async function send(){
     Message.warning('上一条回复未结束，请稍等')
     return
   }
-  const humanQuery = query.value
 
-  messages.value.push({
-    role:'human',
-    content:humanQuery
-  })
+  try {
+    const humanQuery = query.value
+    messages.value.push({
+      role:'human',
+      content:humanQuery
+    })
+    // 4.清空输入框（教程步骤编号）
+    query.value = ''
+    isLoading.value=true
 
-  // 4.清空输入框（教程步骤编号）
-  query.value = ''
+    // 5.发起 api 请求（路径、参数与教程截图一致；勿写 url: / body: 标签）
+    isLoading.value = true
+    // const response = await post<DebugApiResponse>(
+    //   `/app/completion`,
+    //   {
+    //     body: { query: humanQuery },
+    //   },
+    // )
+    const appId = String(route.params.app_id)
+    const response = await debugApp(appId,humanQuery)
+    const content = response.data.content
 
-  // 5.发起 api 请求（路径、参数与教程截图一致；勿写 url: / body: 标签）
-  isLoading.value = true
-  const response = await post<DebugApiResponse>(
-    `/app/completion`,
-    {
-      body: { query: humanQuery },
-    },
-  )
-  const content = response.data.content
+    messages.value.push({
+      role: 'ai',
+      content: content,
+    })
+  } finally {
+    isLoading.value = false
+  }
 
-  messages.value.push({
-    role: 'ai',
-    content: content,
-  })
-
-  isLoading.value = false
 }
 
 

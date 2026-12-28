@@ -1,4 +1,5 @@
-import { apiPrefix } from '@/config/config.ts'
+import { apiPrefix ,httpCode} from '@/config/config.ts'
+import { Message } from '@arco-design/web-vue'
 
 // 接口超时100s
 const TIME_OUT = 100000
@@ -26,7 +27,9 @@ const baseFetch = <T>(url: string, fetchOption: FetchOptionType): Promise<T> => 
     baseFetchOptions,
     fetchOption,
   )
-  let urlWithPrefix=`${apiPrefix}${url.startsWith('/')?url:'/'+url}`
+  const prefix = String(apiPrefix).replace(/\/$/, '')
+  const path = url.startsWith('/') ? url : `/${url}`
+  let urlWithPrefix = `${prefix}${path}`
 
   const {method,params,body}=options
 
@@ -56,9 +59,17 @@ const baseFetch = <T>(url: string, fetchOption: FetchOptionType): Promise<T> => 
       },TIME_OUT)
     }),
     new Promise((resolve, reject) => {
-      globalThis.fetch(urlWithPrefix,options as RequestInit).then((res)=>{
-        resolve(res.json())
+      globalThis.fetch(urlWithPrefix,options as RequestInit).then(async (res)=>{
+        const json=await res.json()
+        if (json.code===httpCode.success){
+          resolve(json)
+        }else {
+          Message.error(json.message)
+          reject(new Error(json.message))
+        }
+        // resolve(res.json())
       }).catch((err)=>{
+        Message.error(err.message)
         reject(err)
       })
     })

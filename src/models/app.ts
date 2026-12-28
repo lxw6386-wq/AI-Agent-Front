@@ -1,0 +1,7 @@
+import { type BaseResponse } from '@/models/base.ts'
+
+// 应用接口响应
+export type DebugAppResponse = BaseResponse<{
+  content:string
+}>
+
